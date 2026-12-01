@@ -75,10 +75,12 @@ class PaginaMapear(PaginaBase):
         if not res.sucesso:
             erros = "<br>".join(res.erros) or "erro desconhecido"
             self._resultado.setText(f"<span style='color:#c0392b'>❌ {erros}</span>")
+            self._registrar_execucao("Mapear", sucesso=False)
             return
         if not res.conteudo:
             avisos = "<br>".join(res.avisos) or "nada a mapear"
             self._resultado.setText(f"<span style='color:#d35400'>⚠️ {avisos}</span>")
+            self._registrar_execucao("Mapear", sucesso=False)
             return
 
         self._conteudo_mapa = res.conteudo
@@ -88,6 +90,7 @@ class PaginaMapear(PaginaBase):
                 self._projeto.gitignore, "mapear", True, res.resumo_historico())
         except Exception:
             pass  # registro de histórico nunca deve quebrar a operação
+        self._registrar_execucao("Mapear", sucesso=True)
         avisos = ("<br><span style='color:#d35400'>⚠️ " + "<br>".join(res.avisos) + "</span>") if res.avisos else ""
         self._resultado.setText(
             f"<span style='color:#27ae60'>✅ Mapa gerado.</span><br>"
@@ -98,6 +101,7 @@ class PaginaMapear(PaginaBase):
     def _ao_falhar(self, msg):
         self._botao.setEnabled(True)
         self._resultado.setText(f"<span style='color:#c0392b'>❌ Falha inesperada: {msg}</span>")
+        self._registrar_execucao("Mapear", sucesso=False)
 
     def _copiar(self):
         if not self._conteudo_mapa:

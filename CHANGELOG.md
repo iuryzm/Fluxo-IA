@@ -52,6 +52,20 @@ e o projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Unreleased]
 - No itens
 
+## [1.8.0] - 2026.11.30
+- Novo: indicador de última execução no rodapé da janela principal (`statusBar()`
+  em `JanelaPrincipal`), mostrando o último comando executado na aba ativa
+  (`Mapear`, `Extrair`, `Aplicar (simulação)`, `Aplicar` ou `Executar sequência`),
+  o marcador de resultado (`✓`/`✗`) e a hora (`HH:MM:SS`).
+  - `Projeto` (`pyresumidor/gui/modelos/projeto.py`) agora guarda
+    `ultimo_comando`, `ultima_execucao` e `ultimo_sucesso`, com os helpers
+    `registrar_execucao` e `formatar_ultima_execucao` — trocar de aba atualiza o
+    rodapé para o respectivo projeto.
+  - `PaginaBase` expõe o sinal `execucao_registrada` e o helper
+    `_registrar_execucao`, conectados às páginas `Mapear`, `Extrair` e `Aplicar`.
+- Testes: `tests/test_rodape_projeto.py` cobre o estado inicial, registro de
+  sucesso/falha e formatação do indicador em `Projeto`.
+
 ## [1.7.3] - 2026.11.26
 - Corrigido: o diálogo "Autorizar execução de comandos" (botão **Executar
   sequência**) crescia com a lista de comandos e, com planos longos, empurrava os

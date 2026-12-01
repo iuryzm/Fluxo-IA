@@ -247,6 +247,7 @@ class PaginaAplicar(PaginaBase):
         # roda na thread de UI: o sinal vai para este método (slot do QObject página),
         # não para um lambda. Por isso tocar widgets aqui é seguro.
         aplicado = self._modo_aplicar
+        nome_cmd = "Aplicar" if aplicado else "Aplicar (simulação)"
         self._botao_simular.setEnabled(True)
         self._ultimo_res = res
 
@@ -254,12 +255,14 @@ class PaginaAplicar(PaginaBase):
             erros = "<br>".join(res.erros) or "erro desconhecido"
             self._resultado.setText(f"<span style='color:#c0392b'>❌ {erros}</span>")
             self._diff.setVisible(False)
+            self._registrar_execucao(nome_cmd, sucesso=False)
             return
 
         # Modo sequenciado (modo C): o core preparou passos + estados; NÃO gravou nada.
         # Exibimos a sequência e deixamos a execução para o botão dedicado (5e-ii).
         if res.sequenciado:
             self._exibir_sequencia_preparada(res)
+            self._registrar_execucao(nome_cmd, sucesso=True)
             return
 
         erros_arq = []
@@ -314,6 +317,7 @@ class PaginaAplicar(PaginaBase):
             else:
                 self._resultado.setText(
                     f"<span style='color:#d35400'>➖ Nenhuma mudança gerada pelo plano.</span>{bloco_erros}{bloco_debug}{avisos}")
+        self._registrar_execucao(nome_cmd, sucesso=True)
 
     def _render_diff(self, arquivos):
         self._diff.clear()
@@ -344,6 +348,8 @@ class PaginaAplicar(PaginaBase):
     def _ao_falhar(self, msg):
         self._botao_simular.setEnabled(True)
         self._resultado.setText(f"<span style='color:#c0392b'>❌ Falha inesperada: {msg}</span>")
+        nome_cmd = "Aplicar" if self._modo_aplicar else "Aplicar (simulação)"
+        self._registrar_execucao(nome_cmd, sucesso=False)
 
     def atualizar(self):
         super().atualizar()
@@ -520,6 +526,7 @@ class PaginaAplicar(PaginaBase):
                 res.resumo_historico(len(gravados)))
         except Exception:
             pass
+        self._registrar_execucao("Executar sequência", sucesso=(parou_em is None))
 
         self._botao_executar_seq.setEnabled(False)   # execução é única; re-simule para rodar de novo
         self._texto_simulado = None
@@ -530,6 +537,7 @@ class PaginaAplicar(PaginaBase):
         self._botao_executar_seq.setEnabled(True)
         self._resultado.setText(
             f"<span style='color:#c0392b'>❌ Falha ao executar a sequência: {msg}</span>")
+        self._registrar_execucao("Executar sequência", sucesso=False)
 
     def _mostrar_exemplo(self):
         """Mostra um exemplo de plano + blocos aceitos nesta página.

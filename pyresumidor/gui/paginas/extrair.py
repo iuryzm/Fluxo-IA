@@ -136,6 +136,7 @@ class PaginaExtrair(PaginaBase):
         if not res.sucesso:
             erros = "<br>".join(res.erros) or "erro desconhecido"
             self._resultado.setText(f"<span style='color:#c0392b'>❌ {erros}</span>")
+            self._registrar_execucao("Extrair", sucesso=False)
             return
 
         self._conteudo_saida = res.conteudo
@@ -148,6 +149,7 @@ class PaginaExtrair(PaginaBase):
                 {"itens": total, "encontrados": achados})
         except Exception:
             pass
+        self._registrar_execucao("Extrair", sucesso=True)
         instr = "<br>(instruções do aplicador anexadas)" if res.instrucoes_anexadas else ""
         avisos = ("<br><span style='color:#d35400'>⚠️ " + "<br>".join(res.avisos) + "</span>") if res.avisos else ""
         self._resultado.setText(
@@ -160,6 +162,7 @@ class PaginaExtrair(PaginaBase):
     def _ao_falhar(self, msg):
         self._botao.setEnabled(True)
         self._resultado.setText(f"<span style='color:#c0392b'>❌ Falha inesperada: {msg}</span>")
+        self._registrar_execucao("Extrair", sucesso=False)
 
     def _copiar(self):
         if not self._conteudo_saida:

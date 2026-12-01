@@ -32,6 +32,10 @@ class PaginaBase(QWidget):
     # escuta para renomear a aba ativa (a página não toca a QTabBar diretamente).
     projeto_renomeado = Signal()
 
+    # Emitido quando uma página conclui ou falha um comando no projeto corrente;
+    # a janela escuta para atualizar o indicador de última execução no rodapé.
+    execucao_registrada = Signal()
+
     def __init__(self):
         super().__init__()
         self._projeto = None
@@ -154,6 +158,12 @@ class PaginaBase(QWidget):
         bruto = re.sub(r'(?i)<br\s*/?>', '\n', bruto)
         bruto = re.sub(r'<[^>]+>', '', bruto)
         return bruto.strip()
+
+    def _registrar_execucao(self, comando: str, sucesso: bool = True) -> None:
+        """Registra a execução de um comando no projeto corrente e notifica a janela."""
+        if self._projeto is not None:
+            self._projeto.registrar_execucao(comando, sucesso=sucesso)
+        self.execucao_registrada.emit()
 
     def _copiar_aviso(self):
         """Copia o texto atual de `self._resultado` (avisos/status) para a área de

@@ -7,7 +7,7 @@ páginas leem. Trocar de item no menu lateral só troca a página visível no st
 from PySide6.QtCore import Slot
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QTabBar, QToolButton,
-    QPushButton, QStackedWidget, QButtonGroup,
+    QPushButton, QStackedWidget, QButtonGroup, QLabel,
 )
 
 from pyresumidor.gui.modelos import Projeto
@@ -97,6 +97,7 @@ class JanelaPrincipal(QMainWindow):
         # dispara ao definir o .gitignore). Conectado uma vez; vale para todas.
         for _pag in self._paginas:
             _pag.projeto_renomeado.connect(self._on_projeto_renomeado)
+            _pag.execucao_registrada.connect(self._atualizar_rodape)
         coluna_menu.setStyleSheet(
             "QPushButton {"
             "  background: #dcdcdc;"
@@ -118,6 +119,10 @@ class JanelaPrincipal(QMainWindow):
         corpo.addWidget(coluna_menu, 0)
         corpo.addWidget(self._stack, 1)
 
+        # --- Rodapé: indicador de última execução do projeto ativo ---
+        self._label_rodape = QLabel()
+        self.statusBar().addWidget(self._label_rodape, 1)
+
         # abre um projeto inicial
         self.novo_projeto()
 
@@ -135,6 +140,7 @@ class JanelaPrincipal(QMainWindow):
         projeto = self._projetos[indice] if 0 <= indice < len(self._projetos) else None
         for p in self._paginas:
             p.definir_projeto(projeto)
+        self._atualizar_rodape()
 
     @Slot(int)
     def _on_fechar_aba(self, indice):
@@ -151,3 +157,15 @@ class JanelaPrincipal(QMainWindow):
         idx = self._abas.currentIndex()
         if 0 <= idx < len(self._projetos):
             self._abas.setTabText(idx, self._projetos[idx].nome)
+
+    @Slot()
+    def _atualizar_rodape(self):
+        """Atualiza o rodapé com o último comando executado no projeto ativo."""
+        idx = self._abas.currentIndex()
+        projeto = self._projetos[idx] if 0 <= idx < len(self._projetos) else None
+        texto = (
+            projeto.formatar_ultima_execucao()
+            if projeto is not None
+            else "Nenhuma execução nesta sessão."
+        )
+        self._label_rodape.setText(texto)
